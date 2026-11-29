@@ -39,11 +39,11 @@ function buildSmsText(payload: OrderNotificationPayload): string {
   const ref      = payload.orderId.slice(0, 8).toUpperCase();
 
   const messages: Record<OrderNotificationPayload["type"], string> = {
-    ORDER_CONFIRMED:  `Ofonanci: Commande confirmée! Votre paiement cash de ${totalFmt} sera collecté à la livraison. Réf: ${ref}`,
-    ORDER_SHIPPED:    `Ofonanci: Votre commande est en route! Livraison estimée: ${payload.deliveryDate ?? "2-3 jours"}. Préparez ${totalFmt} en espèces.`,
-    ORDER_DELIVERED:  `Ofonanci: Commande livrée! Merci pour votre confiance. Payez ${totalFmt} au livreur.`,
-    ORDER_CANCELLED:  `Ofonanci: Votre commande a été annulée. Contactez-nous au besoin.`,
-    RETURN_REQUESTED: `Ofonanci: Demande de retour reçue. Nous traitons votre dossier sous 48h.`,
+    ORDER_CONFIRMED:  `SuperPrix: Commande confirmée! Votre paiement cash de ${totalFmt} sera collecté à la livraison. Réf: ${ref}`,
+    ORDER_SHIPPED:    `SuperPrix: Votre commande est en route! Livraison estimée: ${payload.deliveryDate ?? "2-3 jours"}. Préparez ${totalFmt} en espèces.`,
+    ORDER_DELIVERED:  `SuperPrix: Commande livrée! Merci pour votre confiance. Payez ${totalFmt} au livreur.`,
+    ORDER_CANCELLED:  `SuperPrix: Votre commande a été annulée. Contactez-nous au besoin.`,
+    RETURN_REQUESTED: `SuperPrix: Demande de retour reçue. Nous traitons votre dossier sous 48h.`,
   };
 
   return messages[payload.type];
@@ -75,7 +75,7 @@ async function sendEmail(to: string, subject: string, text: string): Promise<voi
     sgMail.setApiKey(process.env.SENDGRID_API_KEY ?? "");
     await sgMail.send({
       to,
-      from:    process.env.SENDGRID_FROM_EMAIL ?? "noreply@ofonanci.ci",
+      from:    process.env.SENDGRID_FROM_EMAIL ?? "noreply@superprix.ci",
       subject,
       text,
     });
@@ -94,7 +94,7 @@ export const notificationWorker = new Worker(
   async (job) => {
     const payload = job.data as OrderNotificationPayload;
     const smsText = buildSmsText(payload);
-    const subject = `Ofonanci - ${payload.type.replace(/_/g, " ")}`;
+    const subject = `SuperPrix - ${payload.type.replace(/_/g, " ")}`;
 
     await Promise.all([
       payload.userPhone ? sendSMS(payload.userPhone, smsText)          : Promise.resolve(),

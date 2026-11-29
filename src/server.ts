@@ -23,7 +23,7 @@ async function main() {
   console.log("[Notifications] Worker BullMQ démarré");
 
   httpServer.listen(PORT, () => {
-    console.log(`[Server] Ofonanci API démarré sur http://localhost:${PORT}`);
+    console.log(`[Server] SuperPrix API démarré sur http://localhost:${PORT}`);
     console.log(`[Socket] WebSocket disponible sur ws://localhost:${PORT}`);
   });
 }

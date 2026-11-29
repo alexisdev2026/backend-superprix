@@ -43,7 +43,7 @@ app.use(requestLogger);
 app.use(globalLimiter);
 
 app.get("/health", (req, res) => {
-  res.json({ status: "ok", service: "ofonanci-api", timestamp: new Date().toISOString() });
+  res.json({ status: "ok", service: "superprix-api", timestamp: new Date().toISOString() });
 });
 
 app.use("/api/auth",       authRouter);

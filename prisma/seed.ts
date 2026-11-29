@@ -95,10 +95,10 @@ async function main() {
   const hash = await bcrypt.hash("password123", 12);
 
   const userClient = await prisma.user.upsert({
-    where:  { email: "client@ofonanci.ci" },
+    where:  { email: "client@superprix.ci" },
     update: {},
     create: {
-      email:        "client@ofonanci.ci",
+      email:        "client@superprix.ci",
       phone:        "0700000001",
       name:         "Aminata Coulibaly",
       role:         "USER",
@@ -107,10 +107,10 @@ async function main() {
   });
 
   const userVendor = await prisma.user.upsert({
-    where:  { email: "vendeur@ofonanci.ci" },
+    where:  { email: "vendeur@superprix.ci" },
     update: {},
     create: {
-      email:        "vendeur@ofonanci.ci",
+      email:        "vendeur@superprix.ci",
       phone:        "0700000002",
       name:         "Kouamé Tech",
       role:         "VENDOR",
@@ -119,22 +119,22 @@ async function main() {
   });
 
   await prisma.user.upsert({
-    where:  { email: "admin@ofonanci.ci" },
+    where:  { email: "admin@superprix.ci" },
     update: {},
     create: {
-      email:        "admin@ofonanci.ci",
+      email:        "admin@superprix.ci",
       phone:        "0700000003",
-      name:         "Admin Ofonanci",
+      name:         "Admin SuperPrix",
       role:         "ADMIN",
       passwordHash: hash,
     },
   });
 
   const userIbrahim = await prisma.user.upsert({
-    where:  { email: "ibrahim@ofonanci.ci" },
+    where:  { email: "ibrahim@superprix.ci" },
     update: {},
     create: {
-      email:        "ibrahim@ofonanci.ci",
+      email:        "ibrahim@superprix.ci",
       phone:        "0700000004",
       name:         "Ibrahim Koné",
       role:         "USER",
@@ -143,10 +143,10 @@ async function main() {
   });
 
   const userMarie = await prisma.user.upsert({
-    where:  { email: "marie@ofonanci.ci" },
+    where:  { email: "marie@superprix.ci" },
     update: {},
     create: {
-      email:        "marie@ofonanci.ci",
+      email:        "marie@superprix.ci",
       phone:        "0700000005",
       name:         "Marie Dubois",
       role:         "USER",
@@ -155,10 +155,10 @@ async function main() {
   });
 
   const userYao = await prisma.user.upsert({
-    where:  { email: "yao@ofonanci.ci" },
+    where:  { email: "yao@superprix.ci" },
     update: {},
     create: {
-      email:        "yao@ofonanci.ci",
+      email:        "yao@superprix.ci",
       phone:        "0700000006",
       name:         "Yao Serge",
       role:         "USER",
@@ -167,10 +167,10 @@ async function main() {
   });
 
   const userFatou = await prisma.user.upsert({
-    where:  { email: "fatou@ofonanci.ci" },
+    where:  { email: "fatou@superprix.ci" },
     update: {},
     create: {
-      email:        "fatou@ofonanci.ci",
+      email:        "fatou@superprix.ci",
       phone:        "0700000007",
       name:         "Fatou Diabaté",
       role:         "VENDOR",
@@ -179,10 +179,10 @@ async function main() {
   });
 
   const userMaisonConfort = await prisma.user.upsert({
-    where:  { email: "maisonconfort@ofonanci.ci" },
+    where:  { email: "maisonconfort@superprix.ci" },
     update: {},
     create: {
-      email:        "maisonconfort@ofonanci.ci",
+      email:        "maisonconfort@superprix.ci",
       phone:        "0700000008",
       name:         "Jean-Baptiste Koffi",
       role:         "USER",
@@ -466,7 +466,7 @@ async function main() {
       description: "Caméra de surveillance WiFi 1080p, vision nocturne, application mobile." },
 
     // ─── Mode Femme ───
-    { name: "Robe Wax Ankara", categorySlug: "mode-femme", vendorKey: "fatou", brand: "Ofonanci Fashion",
+    { name: "Robe Wax Ankara", categorySlug: "mode-femme", vendorKey: "fatou", brand: "SuperPrix Fashion",
       price: 12500, badge: "NEW",
       specs: { Couleur: "Orange", Tissu: "Wax 100% coton" },
       avgRating: 4.8, reviewCount: 45, soldCount: 134, stock: 30, daysAgo: 9,
@@ -478,7 +478,7 @@ async function main() {
       avgRating: 4.5, reviewCount: 21, soldCount: 38, stock: 14, daysAgo: 6,
       description: "Robe de soirée en satin, coupe sirène, idéale pour les évènements." },
 
-    { name: "Robe Pagne Traditionnelle", categorySlug: "mode-femme", vendorKey: "fatou", brand: "Ofonanci Fashion",
+    { name: "Robe Pagne Traditionnelle", categorySlug: "mode-femme", vendorKey: "fatou", brand: "SuperPrix Fashion",
       price: 15000,
       specs: { Couleur: "Jaune", Tissu: "Pagne" },
       avgRating: 4.6, reviewCount: 17, soldCount: 29, stock: 25, daysAgo: 15,
@@ -515,7 +515,7 @@ async function main() {
       description: "Collier plaqué or 18 carats, design fin, idéal pour toutes occasions." },
 
     // ─── Mode Homme ───
-    { name: "Ensemble Pagne Homme Bazin", categorySlug: "mode-homme", vendorKey: "fatou", brand: "Ofonanci Fashion",
+    { name: "Ensemble Pagne Homme Bazin", categorySlug: "mode-homme", vendorKey: "fatou", brand: "SuperPrix Fashion",
       price: 25000, originalPrice: 35000, badge: "SALE",
       specs: { Couleur: "Bleu", Tissu: "Bazin riche" },
       avgRating: 4.6, reviewCount: 9, soldCount: 21, stock: 12, daysAgo: 7,
@@ -651,7 +651,7 @@ async function main() {
       description: "Manette de jeu Bluetooth compatible smartphone, tablette et PC." },
 
     // ─── Alimentation ───
-    { name: "Pack Jus de Bissap 1L x6", categorySlug: "alimentation", brand: "Ofonanci Fresh",
+    { name: "Pack Jus de Bissap 1L x6", categorySlug: "alimentation", brand: "SuperPrix Fresh",
       price: 7500,
       specs: {},
       avgRating: 4.5, reviewCount: 12, soldCount: 64, stock: 60, daysAgo: 5,
@@ -1019,11 +1019,11 @@ async function main() {
 
   // ─── Newsletter ────────────────────────────────────────────────────────────
   const newsletterEmails = [
-    "fan.ofonanci@gmail.com",
+    "fan.superprix@gmail.com",
     "abonne.test@yahoo.fr",
     "promo.ci@outlook.com",
-    "client.fidele@ofonanci.ci",
-    "newsletter.demo@ofonanci.ci",
+    "client.fidele@superprix.ci",
+    "newsletter.demo@superprix.ci",
   ];
 
   for (const email of newsletterEmails) {

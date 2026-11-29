@@ -47,7 +47,7 @@ router.post(
         await sgMail.send({
           to:      dest,
           from:    process.env.SENDGRID_FROM_EMAIL ?? dest,
-          subject: `[Contact Ofonanci] ${sujet} — ${nom}`,
+          subject: `[Contact SuperPrix] ${sujet} — ${nom}`,
           text: [
             `Nom    : ${nom}`,
             `Email  : ${email}`,

@@ -1,5 +1,5 @@
 {
-  "name": "ofonanci-api",
+  "name": "superprix-api",
   "version": "1.0.0",
   "scripts": {
     "dev": "tsx watch src/server.ts",
