@@ -33,7 +33,11 @@ app.use("/uploads", express.static(path.join(process.cwd(), "public", "uploads")
 app.use(helmet());
 app.use(
   cors({
-    origin:      process.env.FRONTEND_URL ?? "http://localhost:3000",
+    origin: (origin, cb) => {
+      if (!origin || /^http:\/\/localhost(:\d+)?$/.test(origin)) return cb(null, true);
+      const allowed = process.env.FRONTEND_URL ?? "http://localhost:3000";
+      cb(origin === allowed ? null : new Error("CORS"), origin === allowed);
+    },
     credentials: true,
   })
 );

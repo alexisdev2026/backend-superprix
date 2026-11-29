@@ -40,27 +40,23 @@ router.post(
       const apiKey = process.env.SENDGRID_API_KEY;
 
       if (apiKey && dest) {
-        // Sendgrid configuré → envoyer l'email
         const sgMail = (await import("@sendgrid/mail")).default;
         sgMail.setApiKey(apiKey);
+
+        const esc = (s: string) =>
+          s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
         await sgMail.send({
           to:      dest,
           from:    process.env.SENDGRID_FROM_EMAIL ?? dest,
           subject: `[Contact SuperPrix] ${sujet} — ${nom}`,
-          text: [
-            `Nom    : ${nom}`,
-            `Email  : ${email}`,
-            `Sujet  : ${sujet}`,
-            "",
-            message,
-          ].join("\n"),
+          text: [`Nom    : ${nom}`, `Email  : ${email}`, `Sujet  : ${sujet}`, "", message].join("\n"),
           html: `
-            <p><strong>Nom</strong> : ${nom}</p>
-            <p><strong>Email</strong> : ${email}</p>
-            <p><strong>Sujet</strong> : ${sujet}</p>
+            <p><strong>Nom</strong> : ${esc(nom)}</p>
+            <p><strong>Email</strong> : ${esc(email)}</p>
+            <p><strong>Sujet</strong> : ${esc(sujet)}</p>
             <hr />
-            <p>${message.replace(/\n/g, "<br />")}</p>
+            <p>${esc(message).replace(/\n/g, "<br />")}</p>
           `,
         });
       } else {

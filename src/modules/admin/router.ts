@@ -13,6 +13,18 @@ const updateOrderStatusSchema = z.object({
   status: z.enum(["CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"]),
 });
 
+const updateProductStatusSchema = z.object({
+  status: z.enum(["APPROVED", "REJECTED", "SUSPENDED"]),
+  reason: z.string().min(1).optional(),
+}).refine((d) => d.status !== "REJECTED" || !!d.reason, {
+  message: "Motif de rejet obligatoire",
+  path: ["reason"],
+});
+
+const updateVendorStatusSchema = z.object({
+  status: z.enum(["VALIDATED", "SUSPENDED"]),
+});
+
 const shippingZoneSchema = z.object({
   zone:     z.string().min(2),
   label:    z.string().min(2),
@@ -56,17 +68,12 @@ router.get("/products/pending", async (req, res, next) => {
   }
 });
 
-router.patch("/products/:id/status", async (req: AuthRequest, res, next) => {
+router.patch("/products/:id/status", validate(updateProductStatusSchema), async (req: AuthRequest, res, next) => {
   try {
-    const { status, reason } = req.body as { status: string; reason?: string };
-    if (!["APPROVED", "REJECTED", "SUSPENDED"].includes(status))
-      throw new AppError("Statut invalide", "INVALID_STATUS", 400);
-    if (status === "REJECTED" && !reason)
-      throw new AppError("Motif de rejet obligatoire", "MISSING_REASON", 400);
-
+    const { status } = req.body as { status: "APPROVED" | "REJECTED" | "SUSPENDED" };
     const product = await prisma.product.update({
       where: { id: req.params.id },
-      data:  { status: status as "APPROVED" | "REJECTED" | "SUSPENDED" },
+      data:  { status },
     });
     res.json(product);
   } catch (e) {
@@ -117,15 +124,12 @@ router.get("/vendors", async (req, res, next) => {
   }
 });
 
-router.patch("/vendors/:id/status", async (req, res, next) => {
+router.patch("/vendors/:id/status", validate(updateVendorStatusSchema), async (req, res, next) => {
   try {
-    const { status } = req.body as { status: string };
-    if (!["VALIDATED", "SUSPENDED"].includes(status))
-      throw new AppError("Statut invalide", "INVALID_STATUS", 400);
-
+    const { status } = req.body as { status: "VALIDATED" | "SUSPENDED" };
     const vendor = await prisma.vendor.update({
       where: { id: req.params.id },
-      data:  { status: status as "VALIDATED" | "SUSPENDED" },
+      data:  { status },
     });
 
     if (status === "VALIDATED") {
