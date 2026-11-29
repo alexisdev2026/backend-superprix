@@ -11,7 +11,7 @@ const PRODUCT_SELECT = {
   originalPrice: true,
   avgRating: true,
   stock:    true,
-};
+} as const;
 
 export async function listActive() {
   const now = new Date();
