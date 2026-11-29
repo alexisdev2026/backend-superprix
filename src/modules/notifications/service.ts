@@ -75,7 +75,7 @@ async function sendEmail(to: string, subject: string, text: string): Promise<voi
     sgMail.setApiKey(process.env.SENDGRID_API_KEY ?? "");
     await sgMail.send({
       to,
-      from:    process.env.SENDGRID_FROM_EMAIL ?? "noreply@superprix.ci",
+      from:    process.env.SENDGRID_FROM_EMAIL ?? "noreply@superprix.com",
       subject,
       text,
     });

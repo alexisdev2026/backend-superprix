@@ -95,10 +95,10 @@ async function main() {
   const hash = await bcrypt.hash("password123", 12);
 
   const userClient = await prisma.user.upsert({
-    where:  { email: "client@superprix.ci" },
+    where:  { email: "client@superprix.com" },
     update: {},
     create: {
-      email:        "client@superprix.ci",
+      email:        "client@superprix.com",
       phone:        "0700000001",
       name:         "Aminata Coulibaly",
       role:         "USER",
@@ -107,10 +107,10 @@ async function main() {
   });
 
   const userVendor = await prisma.user.upsert({
-    where:  { email: "vendeur@superprix.ci" },
+    where:  { email: "vendeur@superprix.com" },
     update: {},
     create: {
-      email:        "vendeur@superprix.ci",
+      email:        "vendeur@superprix.com",
       phone:        "0700000002",
       name:         "Kouamé Tech",
       role:         "VENDOR",
@@ -119,10 +119,10 @@ async function main() {
   });
 
   await prisma.user.upsert({
-    where:  { email: "admin@superprix.ci" },
+    where:  { email: "admin@superprix.com" },
     update: {},
     create: {
-      email:        "admin@superprix.ci",
+      email:        "admin@superprix.com",
       phone:        "0700000003",
       name:         "Admin SuperPrix",
       role:         "ADMIN",
@@ -131,10 +131,10 @@ async function main() {
   });
 
   const userIbrahim = await prisma.user.upsert({
-    where:  { email: "ibrahim@superprix.ci" },
+    where:  { email: "ibrahim@superprix.com" },
     update: {},
     create: {
-      email:        "ibrahim@superprix.ci",
+      email:        "ibrahim@superprix.com",
       phone:        "0700000004",
       name:         "Ibrahim Koné",
       role:         "USER",
@@ -143,10 +143,10 @@ async function main() {
   });
 
   const userMarie = await prisma.user.upsert({
-    where:  { email: "marie@superprix.ci" },
+    where:  { email: "marie@superprix.com" },
     update: {},
     create: {
-      email:        "marie@superprix.ci",
+      email:        "marie@superprix.com",
       phone:        "0700000005",
       name:         "Marie Dubois",
       role:         "USER",
@@ -155,10 +155,10 @@ async function main() {
   });
 
   const userYao = await prisma.user.upsert({
-    where:  { email: "yao@superprix.ci" },
+    where:  { email: "yao@superprix.com" },
     update: {},
     create: {
-      email:        "yao@superprix.ci",
+      email:        "yao@superprix.com",
       phone:        "0700000006",
       name:         "Yao Serge",
       role:         "USER",
@@ -167,10 +167,10 @@ async function main() {
   });
 
   const userFatou = await prisma.user.upsert({
-    where:  { email: "fatou@superprix.ci" },
+    where:  { email: "fatou@superprix.com" },
     update: {},
     create: {
-      email:        "fatou@superprix.ci",
+      email:        "fatou@superprix.com",
       phone:        "0700000007",
       name:         "Fatou Diabaté",
       role:         "VENDOR",
@@ -179,10 +179,10 @@ async function main() {
   });
 
   const userMaisonConfort = await prisma.user.upsert({
-    where:  { email: "maisonconfort@superprix.ci" },
+    where:  { email: "maisonconfort@superprix.com" },
     update: {},
     create: {
-      email:        "maisonconfort@superprix.ci",
+      email:        "maisonconfort@superprix.com",
       phone:        "0700000008",
       name:         "Jean-Baptiste Koffi",
       role:         "USER",
@@ -1022,8 +1022,8 @@ async function main() {
     "fan.superprix@gmail.com",
     "abonne.test@yahoo.fr",
     "promo.ci@outlook.com",
-    "client.fidele@superprix.ci",
-    "newsletter.demo@superprix.ci",
+    "client.fidele@superprix.com",
+    "newsletter.demo@superprix.com",
   ];
 
   for (const email of newsletterEmails) {
