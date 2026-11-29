@@ -151,6 +151,7 @@ model Product {
   orderItems      OrderItem[]
   wishlistItems   Wishlist[]
   reviews         Review[]
+  flashSale       FlashSale?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 }
@@ -260,6 +261,7 @@ model Banner {
 model FlashSale {
   id        String   @id @default(uuid())
   productId String   @unique
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   discount  Int
   endsAt    DateTime
   active    Boolean  @default(true)

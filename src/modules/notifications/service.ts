@@ -1,7 +1,7 @@
 import sgMail from "@sendgrid/mail";
 import AfricasTalking from "africastalking";
 import { Queue, Worker } from "bullmq";
-import { redis } from "../../config/redis";
+import { bullConnection } from "../../config/redis";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -27,7 +27,7 @@ export interface OrderNotificationPayload {
 // ---------------------------------------------------------------------------
 
 export const notificationQueue = new Queue("notifications", {
-  connection: redis,
+  connection: bullConnection,
 });
 
 // ---------------------------------------------------------------------------
@@ -101,7 +101,12 @@ export const notificationWorker = new Worker(
       payload.userEmail ? sendEmail(payload.userEmail, subject, smsText) : Promise.resolve(),
     ]);
   },
-  { connection: redis }
+  {
+    connection: bullConnection,
+    // Limite les commandes Redis au repos (quota Upstash gratuit)
+    drainDelay:      60,      // attente bloquante (s) quand la file est vide
+    stalledInterval: 300_000, // vérification des jobs bloqués toutes les 5 min
+  }
 );
 
 notificationWorker.on("failed", (job, err) => {
