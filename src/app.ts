@@ -35,8 +35,14 @@ app.use(
   cors({
     origin: (origin, cb) => {
       if (!origin || /^http:\/\/localhost(:\d+)?$/.test(origin)) return cb(null, true);
-      const allowed = process.env.FRONTEND_URL ?? "http://localhost:3000";
-      cb(origin === allowed ? null : new Error("CORS"), origin === allowed);
+      const base = (process.env.FRONTEND_URL ?? "http://localhost:3000").replace(/\/$/, "");
+      const allowed = new Set([
+        base,
+        base.replace("https://www.", "https://"),
+        base.replace("https://", "https://www."),
+        "https://lesuperprix.vercel.app",
+      ]);
+      cb(allowed.has(origin) ? null : new Error("CORS"), allowed.has(origin));
     },
     credentials: true,
   })
