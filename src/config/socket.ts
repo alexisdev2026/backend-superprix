@@ -1,6 +1,6 @@
 import { Server as HttpServer } from "http";
 import { Server as SocketServer, Socket } from "socket.io";
-import { verifyAccess } from "@/utils/jwt";
+import { verifyAccess } from "../utils/jwt";
 
 export let io: SocketServer;
 

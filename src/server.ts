@@ -1,9 +1,9 @@
 import "dotenv/config";
 import http from "http";
 import app from "./app";
-import { prisma } from "@/config/database";
-import { redis } from "@/config/redis";
-import { initSocket } from "@/config/socket";
+import { prisma } from "./config/database";
+import { redis } from "./config/redis";
+import { initSocket } from "./config/socket";
 
 const PORT = Number(process.env.PORT ?? 3001);
 
