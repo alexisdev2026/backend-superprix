@@ -23,12 +23,14 @@ export interface OrderNotificationPayload {
 }
 
 // ---------------------------------------------------------------------------
-// Queue BullMQ
+// Queue BullMQ (optionnel — uniquement si REDIS_URL est configuré)
 // ---------------------------------------------------------------------------
 
-export const notificationQueue = new Queue("notifications", {
-  connection: bullConnection,
-});
+const REDIS_ENABLED = !!process.env.REDIS_URL;
+
+export const notificationQueue = REDIS_ENABLED
+  ? new Queue("notifications", { connection: bullConnection })
+  : null;
 
 // ---------------------------------------------------------------------------
 // SMS — Africa's Talking
@@ -89,29 +91,31 @@ async function sendEmail(to: string, subject: string, text: string): Promise<voi
 // Worker BullMQ
 // ---------------------------------------------------------------------------
 
-export const notificationWorker = new Worker(
-  "notifications",
-  async (job) => {
-    const payload = job.data as OrderNotificationPayload;
-    const smsText = buildSmsText(payload);
-    const subject = `SuperPrix - ${payload.type.replace(/_/g, " ")}`;
+export const notificationWorker = REDIS_ENABLED
+  ? new Worker(
+      "notifications",
+      async (job) => {
+        const payload = job.data as OrderNotificationPayload;
+        const smsText = buildSmsText(payload);
+        const subject = `SuperPrix - ${payload.type.replace(/_/g, " ")}`;
 
-    await Promise.all([
-      payload.userPhone ? sendSMS(payload.userPhone, smsText)          : Promise.resolve(),
-      payload.userEmail ? sendEmail(payload.userEmail, subject, smsText) : Promise.resolve(),
-    ]);
-  },
-  {
-    connection: bullConnection,
-    // Limite les commandes Redis au repos (quota Upstash gratuit)
-    drainDelay:      60,      // attente bloquante (s) quand la file est vide
-    stalledInterval: 300_000, // vérification des jobs bloqués toutes les 5 min
-  }
-);
+        await Promise.all([
+          payload.userPhone ? sendSMS(payload.userPhone, smsText)           : Promise.resolve(),
+          payload.userEmail ? sendEmail(payload.userEmail, subject, smsText) : Promise.resolve(),
+        ]);
+      },
+      {
+        connection:      bullConnection,
+        drainDelay:      60,
+        stalledInterval: 300_000,
+      }
+    )
+  : null;
 
-notificationWorker.on("failed", (job, err) => {
-  console.error(`[Notifications] Job ${job?.id} échoué:`, err.message);
-});
+if (notificationWorker) {
+  notificationWorker.on("error",  (err) => { console.error("[BullMQ] Erreur worker:", err.message); });
+  notificationWorker.on("failed", (job, err) => { console.error(`[BullMQ] Job ${job?.id} échoué:`, err.message); });
+}
 
 // ---------------------------------------------------------------------------
 // API publique
@@ -120,6 +124,10 @@ notificationWorker.on("failed", (job, err) => {
 export async function enqueueOrderNotification(
   payload: OrderNotificationPayload
 ): Promise<void> {
+  if (!notificationQueue) {
+    console.info("[Notifications] Redis non configuré — notification ignorée");
+    return;
+  }
   await notificationQueue.add("order-notification", payload, {
     attempts: 3,
     backoff:  { type: "exponential", delay: 5000 },

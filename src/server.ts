@@ -4,7 +4,6 @@ import app from "./app";
 import { prisma } from "@/config/database";
 import { redis } from "@/config/redis";
 import { initSocket } from "@/config/socket";
-import { notificationWorker } from "./modules/notifications/service";
 
 const PORT = Number(process.env.PORT ?? 3001);
 
@@ -18,9 +17,13 @@ async function main() {
   const httpServer = http.createServer(app);
   initSocket(httpServer);
 
-  // Démarrage du worker BullMQ notifications (référence pour éviter le GC)
-  void notificationWorker;
-  console.log("[Notifications] Worker BullMQ démarré");
+  if (process.env.REDIS_URL) {
+    const { notificationWorker } = await import("./modules/notifications/service");
+    void notificationWorker;
+    console.log("[Notifications] Worker BullMQ démarré");
+  } else {
+    console.warn("[Notifications] REDIS_URL absent — notifications SMS/email désactivées");
+  }
 
   httpServer.listen(PORT, () => {
     console.log(`[Server] SuperPrix API démarré sur http://localhost:${PORT}`);
