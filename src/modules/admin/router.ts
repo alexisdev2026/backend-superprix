@@ -237,6 +237,60 @@ router.patch("/users/:id/toggle", async (req, res, next) => {
   }
 });
 
+const updateUserSchema = z.object({
+  name:  z.string().min(2).optional(),
+  email: z.string().email().optional(),
+  phone: z.string().min(8).optional(),
+  role:  z.enum(["USER", "VENDOR", "ADMIN"]).optional(),
+});
+
+const resetPasswordSchema = z.object({
+  password: z.string().min(6),
+});
+
+// PATCH /api/admin/users/:id — modifier infos + rôle
+router.patch("/users/:id", validate(updateUserSchema), async (req, res, next) => {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.params.id } });
+    if (!user) throw new AppError("Utilisateur introuvable", "NOT_FOUND", 404);
+    const updated = await prisma.user.update({
+      where:  { id: req.params.id },
+      data:   req.body,
+      select: { id: true, name: true, email: true, phone: true, role: true, isActive: true },
+    });
+    res.json(updated);
+  } catch (e) {
+    next(e);
+  }
+});
+
+// DELETE /api/admin/users/:id — supprimer utilisateur
+router.delete("/users/:id", async (req: AuthRequest, res, next) => {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.params.id } });
+    if (!user) throw new AppError("Utilisateur introuvable", "NOT_FOUND", 404);
+    if (user.id === req.user!.userId) throw new AppError("Impossible de supprimer votre propre compte", "FORBIDDEN", 403);
+    await prisma.user.delete({ where: { id: req.params.id } });
+    res.status(204).send();
+  } catch (e) {
+    next(e);
+  }
+});
+
+// PATCH /api/admin/users/:id/password — réinitialiser mot de passe
+router.patch("/users/:id/password", validate(resetPasswordSchema), async (req, res, next) => {
+  try {
+    const { default: bcrypt } = await import("bcryptjs");
+    const user = await prisma.user.findUnique({ where: { id: req.params.id } });
+    if (!user) throw new AppError("Utilisateur introuvable", "NOT_FOUND", 404);
+    const passwordHash = await bcrypt.hash(req.body.password, 12);
+    await prisma.user.update({ where: { id: req.params.id }, data: { passwordHash } });
+    res.json({ message: "Mot de passe mis à jour" });
+  } catch (e) {
+    next(e);
+  }
+});
+
 // ─── Sous-catégories (vue admin) ─────────────────────────────────────────────
 
 // GET /api/admin/subcategories — toutes les sous-catégories avec leur parent
