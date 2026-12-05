@@ -1,5 +1,5 @@
-import sgMail from "@sendgrid/mail";
 import AfricasTalking from "africastalking";
+import { sendMail } from "../../utils/mailer";
 import { Queue, Worker } from "bullmq";
 import { bullConnection } from "../../config/redis";
 
@@ -69,18 +69,12 @@ async function sendSMS(phone: string, message: string): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Email — Sendgrid
+// Email — SMTP ou SendGrid (voir utils/mailer)
 // ---------------------------------------------------------------------------
 
 async function sendEmail(to: string, subject: string, text: string): Promise<void> {
   try {
-    sgMail.setApiKey(process.env.SENDGRID_API_KEY ?? "");
-    await sgMail.send({
-      to,
-      from:    process.env.SENDGRID_FROM_EMAIL ?? "noreply@superprix.com",
-      subject,
-      text,
-    });
+    await sendMail({ to, subject, text });
   } catch (err) {
     console.error("[Notifications] Email erreur:", (err as Error).message);
     // Pas de throw — log only

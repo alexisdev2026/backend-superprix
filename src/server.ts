@@ -4,6 +4,7 @@ import app from "./app";
 import { prisma } from "./config/database";
 import { redis } from "./config/redis";
 import { initSocket } from "./config/socket";
+import { verifyMailer } from "./utils/mailer";
 
 const PORT = Number(process.env.PORT ?? 3001);
 
@@ -13,6 +14,8 @@ async function main() {
     .catch(() => console.warn("[Redis] Connexion échouée — continuer sans Redis"));
   await prisma.$connect();
   console.log("[DB] Prisma connecté");
+
+  void verifyMailer(); // log l'état SMTP sans bloquer le démarrage
 
   const httpServer = http.createServer(app);
   initSocket(httpServer);

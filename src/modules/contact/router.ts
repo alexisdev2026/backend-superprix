@@ -2,6 +2,7 @@ import { Router, Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import rateLimit from "express-rate-limit";
 import { validate } from "../../middleware/validate";
+import { sendMail, isMailConfigured, MAIL_FROM } from "../../utils/mailer";
 
 const router = Router();
 
@@ -36,19 +37,15 @@ router.post(
     try {
       const { nom, email, sujet, message } = req.body as ContactInput;
 
-      const dest = process.env.CONTACT_EMAIL ?? process.env.SENDGRID_FROM_EMAIL;
-      const apiKey = process.env.SENDGRID_API_KEY;
+      const dest = process.env.CONTACT_EMAIL ?? MAIL_FROM;
 
-      if (apiKey && dest) {
-        const sgMail = (await import("@sendgrid/mail")).default;
-        sgMail.setApiKey(apiKey);
-
+      if (isMailConfigured()) {
         const esc = (s: string) =>
           s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-        await sgMail.send({
+        await sendMail({
           to:      dest,
-          from:    process.env.SENDGRID_FROM_EMAIL ?? dest,
+          replyTo: email, // « Répondre » écrit directement au visiteur
           subject: `[Contact SuperPrix] ${sujet} — ${nom}`,
           text: [`Nom    : ${nom}`, `Email  : ${email}`, `Sujet  : ${sujet}`, "", message].join("\n"),
           html: `
@@ -61,7 +58,7 @@ router.post(
         });
       } else {
         // Env de dev : logguer sans erreur
-        console.info("[contact] Sendgrid non configuré — message reçu :", {
+        console.info("[contact] E-mail non configuré — message reçu :", {
           nom,
           email,
           sujet,
