@@ -1,11 +1,10 @@
 import nodemailer, { Transporter } from "nodemailer";
-import sgMail from "@sendgrid/mail";
 
 // ---------------------------------------------------------------------------
-// Envoi d'e-mails
-//   1. SMTP (Nodemailer) si SMTP_HOST est défini
-//   2. sinon SendGrid si SENDGRID_API_KEY est une vraie clé ("SG.…")
-//   3. sinon : simple log (dev)
+// Envoi d'e-mails via SMTP (Nodemailer)
+//   - actif si SMTP_HOST est défini, sinon simple log (dev)
+//   - SMTP_HOST doit correspondre au certificat TLS du serveur
+//     (LWS : mail01.lwspanel.com, et non mail.lesuperprix.com)
 // ---------------------------------------------------------------------------
 
 export interface MailOptions {
@@ -16,14 +15,11 @@ export interface MailOptions {
   replyTo?: string;
 }
 
-const SMTP_ENABLED     = !!process.env.SMTP_HOST;
-const SENDGRID_ENABLED = !SMTP_ENABLED && (process.env.SENDGRID_API_KEY ?? "").startsWith("SG.");
+const SMTP_ENABLED = !!process.env.SMTP_HOST;
 
-/** Adresse expéditrice : MAIL_FROM, sinon le compte SMTP, sinon SENDGRID_FROM_EMAIL. */
+/** Adresse expéditrice : MAIL_FROM, sinon le compte SMTP. */
 export const MAIL_FROM =
-  process.env.MAIL_FROM ??
-  (SMTP_ENABLED ? process.env.SMTP_USER : process.env.SENDGRID_FROM_EMAIL) ??
-  "noreply@lesuperprix.com";
+  process.env.MAIL_FROM ?? process.env.SMTP_USER ?? "noreply@lesuperprix.com";
 
 let transporter: Transporter | null = null;
 
@@ -37,28 +33,27 @@ function getTransporter(): Transporter {
       auth:   process.env.SMTP_USER
         ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
         : undefined,
+      // Échoue vite si le serveur est injoignable (ex. SMTP bloqué chez l'hébergeur)
+      connectionTimeout: 10_000,
+      greetingTimeout:   10_000,
+      socketTimeout:     20_000,
     });
   }
   return transporter;
 }
 
 export function isMailConfigured(): boolean {
-  return SMTP_ENABLED || SENDGRID_ENABLED;
+  return SMTP_ENABLED;
 }
 
-/** Envoie un e-mail. Retourne false si aucun fournisseur n'est configuré. Lève une erreur en cas d'échec d'envoi. */
+/** Envoie un e-mail. Retourne false si SMTP n'est pas configuré. Lève une erreur en cas d'échec d'envoi. */
 export async function sendMail(opts: MailOptions): Promise<boolean> {
-  if (SMTP_ENABLED) {
-    await getTransporter().sendMail({ from: MAIL_FROM, ...opts });
-    return true;
+  if (!SMTP_ENABLED) {
+    console.info("[Mail] SMTP non configuré — e-mail non envoyé :", opts.subject, "→", opts.to);
+    return false;
   }
-  if (SENDGRID_ENABLED) {
-    sgMail.setApiKey(process.env.SENDGRID_API_KEY!);
-    await sgMail.send({ from: MAIL_FROM, ...opts });
-    return true;
-  }
-  console.info("[Mail] Aucun fournisseur configuré — e-mail non envoyé :", opts.subject, "→", opts.to);
-  return false;
+  await getTransporter().sendMail({ from: MAIL_FROM, ...opts });
+  return true;
 }
 
 /** Vérifie la connexion SMTP au démarrage (log uniquement, ne bloque pas). */

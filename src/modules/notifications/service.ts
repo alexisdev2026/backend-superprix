@@ -69,7 +69,7 @@ async function sendSMS(phone: string, message: string): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------
-// Email — SMTP ou SendGrid (voir utils/mailer)
+// Email — SMTP (voir utils/mailer)
 // ---------------------------------------------------------------------------
 
 async function sendEmail(to: string, subject: string, text: string): Promise<void> {
