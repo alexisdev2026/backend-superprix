@@ -23,7 +23,7 @@ const SENDGRID_ENABLED = !SMTP_ENABLED && (process.env.SENDGRID_API_KEY ?? "").s
 export const MAIL_FROM =
   process.env.MAIL_FROM ??
   (SMTP_ENABLED ? process.env.SMTP_USER : process.env.SENDGRID_FROM_EMAIL) ??
-  "noreply@superprix.com";
+  "noreply@lesuperprix.com";
 
 let transporter: Transporter | null = null;
 
