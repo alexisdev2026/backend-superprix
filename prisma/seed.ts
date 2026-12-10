@@ -17,6 +17,13 @@ const daysAgo = (n: number) => new Date(Date.now() - n * ONE_DAY);
 const daysFromNow = (n: number) => new Date(Date.now() + n * ONE_DAY);
 
 async function main() {
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_SEED !== "true") {
+    throw new Error(
+      "Seed refusé en production (comptes démo avec mot de passe public). " +
+      "Définissez ALLOW_SEED=true pour forcer."
+    );
+  }
+
   console.log("Seeding database...");
 
   // ─── Catégories principales ──────────────────────────────────────────────
